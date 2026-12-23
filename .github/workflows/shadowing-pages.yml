@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'shadowing-v03-source.zip'
+      - 'shadowing-v04-source.zip'
       - '.github/workflows/shadowing-pages.yml'
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,9 +28,9 @@ jobs:
       - name: Unpack source and check JavaScript
         run: |
           mkdir -p _build _site
-          unzip -q shadowing-v03-source.zip -d _build
+          unzip -q shadowing-v04-source.zip -d _build
           cd _build
-          for f in app.js analysis.js lessons.js service-worker.js verify_reference.js; do node --check "$f"; done
+          for f in *.js; do node --check "$f"; done
       - name: Install speech engines
         run: |
           python -m pip install --upgrade pip
@@ -41,11 +41,11 @@ jobs:
       - name: Prepare verified website
         run: |
           cd _build
-          test "$(find audio -name '*.mp3' | wc -l)" -eq 360
+          test "$(find audio -name '*.mp3' | wc -l)" -eq 1034
           test -s audio-manifest.js
           test -s audio/build-report.json
           node --check audio-manifest.js
-          cp index.html app.js analysis.js lessons.js style.css service-worker.js manifest.webmanifest icon.svg icon-192.png icon-512.png audio-manifest.js README.md ../_site/
+          cp *.html *.js *.css *.webmanifest *.svg *.png README.md ../_site/
           cp -r audio ../_site/
           touch ../_site/.nojekyll
       - uses: actions/configure-pages@v5
